@@ -488,7 +488,7 @@ static sqlite3 * db = nil;
 
 (4) SQL语句操作
 
- `sqlite3_exec:`
+ * `sqlite3_exec:`
 
 ```objc
 SQLITE_API int sqlite3_exec(
@@ -621,4 +621,4 @@ SQLITE_API int sqlite3_bind_zeroblob(sqlite3_stmt*, int, int n);
     sqlite3_bind_text(stmt,1,[sex UTF8String], -1, NULL);
     sqlite3_bind_int(stmt, 2, age);
     sqlite3_bind_int(stmt, 3, sID);
-```objc
+```
