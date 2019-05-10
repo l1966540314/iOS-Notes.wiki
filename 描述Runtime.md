@@ -19,7 +19,7 @@ OC的函数调用成为消息发送，属于动态调用过程。在编译的时
 
 1.OC 在向一个对象发送消息时，runtime库会根据对象的isa指针找到该对象对应的类或其父类中查找方法。
 
-![](/assets/20160425212717306.jpg)
+![](https://raw.githubusercontent.com/l1966540314/iOS-Notes/master/Img/20160425212717306.jpg)
 
 2.注册方法编号（这里用方法编号的好处，可以快速查找）。
 
@@ -258,7 +258,7 @@ typedef OBJC_ENUM(uintptr_t, objc_AssociationPolicy) {
 
 `@property`的公式：
 
-![](/assets/123.jpeg)
+![](https://raw.githubusercontent.com/l1966540314/iOS-Notes/master/Img/123.jpeg)
 
 分类中添加`weigh`和`height`属性
 
@@ -754,7 +754,7 @@ struct _class_t OBJC_METACLASS_$_Person = {
 
 isa指针非常重要, 对象需要通过isa指针找到它的类, 类需要通过isa找到它的元类. 这在调用实例方法和类方法的时候起到重要的作用.
 
-![](/assets/7cc829d3gw1f7ij4er0euj20gs0h8tav.jpg)
+![](https://raw.githubusercontent.com/l1966540314/iOS-Notes/master/Img/7cc829d3gw1f7ij4er0euj20gs0h8tav.jpg)
 
 实例对象在调用方法时, 首先通过isa指针找到它所属的类, 然后在类的缓存\(cache\)里找该方法的IMP, 如果没有, 则去类的方法列表中查找, 然后找到则调用该方法, 找不到则报错.
 
@@ -814,7 +814,7 @@ objc\_msgSend的具体流程如下
 6. 如果能找到与选择子名称相符的方法, 就跳至其实现代码  
 7. 找不到, 执行”消息转发”.
 
-![](/assets/7cc829d3gw1f7ij47r946j20j50bqabp.jpg)
+![](https://raw.githubusercontent.com/l1966540314/iOS-Notes/master/Img/7cc829d3gw1f7ij47r946j20j50bqabp.jpg)
 
 消息转发
 
@@ -858,7 +858,7 @@ objc\_msgSend的具体流程如下
 
 在这里能做的比较现实的事就是 : 在触发消息前, 先以某种方式改变消息内容, 比如追加另外一个参数, 或是改变选择子等等. 实现此方法时, 如果发现某调用操作不应该由本类处理, 可以调用超类的同名方法. 则继承体系中的每个类都有机会处理该请求, 直到NSObject. 如果NSObject搞不定, 则还会调用**doesNotRecognizeSelector:**来抛出异常, 此时你就会在控制台看到那熟悉的**unrecognized selector sent to instance**..
 
-![](/assets/7cc829d3gw1f7ij45evjpj20gc09jdgh.jpg)
+![](https://raw.githubusercontent.com/l1966540314/iOS-Notes/master/Img/7cc829d3gw1f7ij45evjpj20gc09jdgh.jpg)
 
 交换两个已经写好的方法
 
@@ -989,7 +989,7 @@ void (^block)(void) = ^{
 
 编译代码
 
-![](/assets/1457073231381613.png)
+![](https://raw.githubusercontent.com/l1966540314/iOS-Notes/master/Img/1457073231381613.png)
 
 ```c
 static void _main_block_func_0(struct _main_block_impl_0 *__cself) {
@@ -1200,7 +1200,7 @@ eg：int a;未初始化的。int a = 10;已初始化的。
 
 **代码区**： 存放App代码；
 
-![](/assets/1156719-1d0de5ca1edc35af.png)
+![](https://raw.githubusercontent.com/l1966540314/iOS-Notes/master/Img/1156719-1d0de5ca1edc35af.png)
 
 在iOS中，堆区的内存是应用程序共享的，堆中的内存分配是系统负责的；
 
