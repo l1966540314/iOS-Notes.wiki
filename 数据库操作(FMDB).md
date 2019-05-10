@@ -169,7 +169,7 @@ where 字段1 = 某个值 or 字段2 = 某个值 ;  //  or 相当于C语言中�
 将t_student表中年龄大于10 并且 姓名不等于jack的记录，年龄都改为 5
 
 ```objc
-update t_student set age = 5 where age > 10 and name != ‘jack' ;
+update t_student set age = 5 where age > 10 and name != 'jack' ;
 ```
 
 删除t_student表中年龄小于等于10 或者 年龄大于30的记录
@@ -180,7 +180,7 @@ delete from t_student where age <= 10 or age > 30 ;
 
 下面语句的作用
 ```objc
-update t_student set score = age where name = ‘jack' ;
+update t_student set score = age where name = 'jack' ;
 ```
 
 将t_student表中名字等于jack的记录，score字段的值 都改为 age字段的值
