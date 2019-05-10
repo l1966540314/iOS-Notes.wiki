@@ -416,24 +416,37 @@ select s.name,s.age from t_student s, t_class c where s.class_id = c.id and c.na
 ## 四、SQLITE3函数总结
 
 * 打开数据库
+
 打开数据库链接sqlite3_open使用方法
+
 原型：
+
 ```objc
 SQLITE_API int sqlite3_open(
   const char *filename,   /* Database filename (UTF-8) */
   sqlite3 **ppDb          /* OUT: SQLite db handle */
 );
 ```
+
 用这个函数打开数据库操作。
-须要传入两个参数，一是数据库文件名称，比方`Students.sqlite`在iOS中通常是
+
+须要传入两个参数：
+
+一是数据库文件名称，比方`Students.sqlite`在iOS中通常是数据库路径(Char *类型)
+
 ```objc
-NSString * file = [documentsPathstringByAppendingPathComponent:@"Students.sqlite"];
+NSString * file = [documentsPath stringByAppendingPathComponent:@"Students.sqlite"];
 const char *cSql = [file UTF8String];
 ```
-二是`sqlite3 **`參数即前面提到的重要数据结构。这个结构底层细节怎样。你不要管它。函数返回值表示操作是否正确，假设是`SQLITE_OK`则表示操作正常。相关的返回值sqlite定义了一些宏。
+
+二是`sqlite3 **`參数即前面提到的重要数据结构。
+
+这个结构底层细节怎样。你不要管它。函数返回值表示操作是否正确，假设是`SQLITE_OK`则表示操作正常。相关的返回值sqlite定义了一些宏。
 
 具体这些宏的含义能够參考sqlite3.h文件。里面有具体定义.
+
 參考代码例如以下:
+
 ```objc
 //指向数据库的指针
 static sqlite3 * db = nil;
@@ -470,10 +483,12 @@ static sqlite3 * db = nil;
 }
 ```
 
-(3) 关闭数据库
-原型：
-`SQLITE_API int sqlite3_close(sqlite3 *);`
+* 关闭数据库
+
+原型：`SQLITE_API int sqlite3_close(sqlite3 *);`
+
 參考代码例如以下:
+
 ```objc
 //关闭数据库
 + (void)close
@@ -483,9 +498,9 @@ static sqlite3 * db = nil;
 }
 ```
 
-(4) SQL语句操作
+* SQL语句操作
 
- * `sqlite3_exec:`
+*当数据库被打开后执行创建数据库表 `sqlite3_exec:`
 
 ```objc
 SQLITE_API int sqlite3_exec(
@@ -519,17 +534,17 @@ SQLITE_API int sqlite3_exec(
 參考代码例如以下:
 
 ```objc
-- (void)deleteButton
-{
-    //打开数据库
-    sqlite3 * db = [DB open];
-    //运行删除    
-    int falg =  sqlite3_exec(db, "delete from BJS140523 where sName like '坐'", NULL, NULL, nil);
-    NSLog(@"444444  falg = %d",falg);
-}
+// 创建数据库表语句 , primary key autoincrement修饰主键在表中值是唯一存在(最后一个单词自动增加)
+// 条件：
+// 1.表中必须要有一个主键；
+// 2.在插入数据时主键自动增加使用 autoincrement修饰;
+// 3.主键的值在表中是唯一的，如果插入的数据主键值一样则不能添加在表内
+NSString * sqliteStr = @"create table if not exists StudentList(stu_number integer primary key autoincrement,stu_name text,stu_gender text,stu_age integer)";
+// 执行语句
+sqlite3_exec(db, [sqliteStr UTF8String], NULL,NULL, NULL);
 ```
 
-`sqlite3_prepare_v2:`
+* 验证数据库语句，nByte传-1时自动计算zSql数据库语句长度`sqlite3_prepare_v2:`
 
 原型：
 
@@ -544,10 +559,12 @@ SQLITE_API int sqlite3_prepare_v2(
 ```
 參考代码例如以下:
 ```objc
-int flag =sqlite3_prepare_v2(db, "select * from BJS140523 "  , -1, &stmt, nil);
+int result =sqlite3_prepare_v2(db, "select * from BJS140523 ", -1, &stmt, nil);
+if(result == SQLITE_OK) {
+}
 ```
 
-`sqlite3_column_`
+* 从数据库中取出每条数据的每一列对应的数据`sqlite3_column_`
 
 原型：
 ```objc
@@ -562,7 +579,9 @@ SQLITE_API const void *sqlite3_column_text16(sqlite3_stmt*, int iCol);
 SQLITE_API int sqlite3_column_type(sqlite3_stmt*, int iCol);
 SQLITE_API sqlite3_value *sqlite3_column_value(sqlite3_stmt*, int iCol);
 ```
+
 參考代码例如以下:
+
 ```objc
  int sID = sqlite3_column_int(stmt, 0);//列的编号从0開始
  const unsigned char * sName = sqlite3_column_text(stmt, 1);
@@ -570,7 +589,7 @@ SQLITE_API sqlite3_value *sqlite3_column_value(sqlite3_stmt*, int iCol);
  const unsigned char * sSex = sqlite3_column_text(stmt, 3);
 ```
 
-`sqlite3_step()`
+* 使用这个函数在记录集中移动`sqlite3_step()`
 
 原型：
 
@@ -584,7 +603,7 @@ SQLITE_API sqlite3_value *sqlite3_column_value(sqlite3_stmt*, int iCol);
     }
 ```
 
-`sqlite3_finalize()`
+* 释放和关闭数据库`sqlite3_finalize()`
 
 原型：
 
@@ -593,7 +612,7 @@ SQLITE_API sqlite3_value *sqlite3_column_value(sqlite3_stmt*, int iCol);
 參考代码例如以下:
 `sqlite3_finalize(stmt);`
 
-`sqlite3_bind_text`
+* 绑定数据`sqlite3_bind_text`
 
 ```objc
 //bind  绑定 
@@ -611,11 +630,470 @@ SQLITE_API int sqlite3_bind_zeroblob(sqlite3_stmt*, int, int n);
 
 參考代码例如以下:
 ```objc
-    int falg = sqlite3_prepare_v2(db, "update BJS140523 set sSex = ?,sAge = ?
- where sID = ?", -1, &stmt, nil);
+    int falg = sqlite3_prepare_v2(db, "update BJS140523 set sSex = ?,sAge = ? where sID = ?", -1, &stmt, nil);
     //绑定
     //问号是从 1 開始的
     sqlite3_bind_text(stmt,1,[sex UTF8String], -1, NULL);
     sqlite3_bind_int(stmt, 2, age);
     sqlite3_bind_int(stmt, 3, sID);
 ```
+
+## 项目Demo
+
+* 数据模型文件代码
+```objc
+
+#import <Foundation/Foundation.h>
+ 
+@interface StudentEntity : NSObject
+ 
+@property(nonatomic,assign)NSInteger number;
+@property(nonatomic,copy)NSString *name;
+@property(nonatomic,copy)NSString *gender;
+@property(nonatomic,assign)NSInteger age;
+ 
+@end
+```
+
+```objc
+#import "StudentEntity.h"
+ 
+@implementation StudentEntity
+ 
+@end
+```
+
+* 数据库操作文件
+
+```objc
+#import <Foundation/Foundation.h>
+ 
+ 
+@class StudentEntity ;
+ 
+@interface DataBaseHandle : NSObject
+ 
++(instancetype)dataBaseHandleWithDataBaseName:(NSString *)dataBaseName;
+ 
+// 打开数据库
+-(void)openDataBase ;
+// 关闭数据库
+-(void)closeDataBase ;
+ 
+// 插入数据
+-(void)insertDataWithKeyValues:(StudentEntity *)entity ;
+ 
+// 更新
+-(void)updateStudentGender:(NSString *)gender byNumber:(NSInteger)number ;
+ 
+// 查询
+// 查询所有数据
+-(NSArray<StudentEntity *> *)selectAllKeyValues ;
+ 
+// 根据条件查询
+-(StudentEntity *)selectOneStudentByNumber:(NSInteger)number ;
+ 
+// 模糊查询,只要包含 likeName 内容
+-(StudentEntity *)selectOneStudentLikeName:(NSString *)likeName ;
+ 
+// 删除表中数据
+-(void)deleteOneStudentByNumber:(NSInteger)number ;
+ 
+// 删除表
+-(void)dropTable;
+ 
+ 
+@end
+```
+
+```objc
+#import "DataBaseHandle.h"
+ 
+#import "StudentEntity.h"
+#import <sqlite3.h>
+ 
+@interface DataBaseHandle ()
+ 
+@property (nonatomic , copy)NSString * dataBaseName ;
+ 
+@end
+ 
+@implementation DataBaseHandle
+ 
+static sqlite3 * db ;
+ 
++(instancetype)dataBaseHandleWithDataBaseName:(NSString *)dataBaseName
+{
+    DataBaseHandle * dataBaseHandle = [[self alloc] init];
+    dataBaseHandle.dataBaseName = dataBaseName ;
+    
+    NSString * dataBaseFile = [dataBaseHandle dataBaseFile];
+    
+    // 打开数据库
+    int result = sqlite3_open([dataBaseFile UTF8String], &db);
+    
+    if (result == SQLITE_OK) {
+        // 创建数据库表语句 , primary key autoincrement 修饰主键在表中值是唯一存在(最后一个单词自动增加)
+        // 条件：
+        // 1.表中必须要有一个主键；
+        // 2.在插入数据时主键自动增加使用 autoincrement 修饰;
+        // 3.主键的值在表中是唯一的，如果插入的数据主键值一样则不能添加在表内
+        NSString * sqliteStr = @"create table if not exists StudentList(stu_number integer primary key autoincrement,stu_name text,stu_gender text,stu_age integer)";
+        // 执行语句
+        sqlite3_exec(db, [sqliteStr UTF8String], NULL, NULL, NULL);
+    }
+    
+    return dataBaseHandle ;
+}
+ 
+// 数据库文件存放所在的 Caches 文件夹路径
+-(NSString *)dataBasePath
+{
+    return [NSSearchPathForDirectoriesInDomains(NSCachesDirectory, NSUserDomainMask, YES) lastObject];
+}
+ 
+// 数据库文件路径
+-(NSString *)dataBaseFile
+{
+    return [[self dataBasePath] stringByAppendingPathComponent:[self.dataBaseName stringByAppendingString:@".db"]];
+}
+ 
+// 打开数据库
+-(void)openDataBase
+{
+    NSString * dataBaseFile = [self dataBaseFile];
+ 
+    NSLog(@"%@",dataBaseFile);
+    
+    int result = sqlite3_open([dataBaseFile UTF8String], &db);
+    
+    if (result == SQLITE_OK) {
+        NSLog(@"打开成功");
+    }
+    else{
+        NSLog(@"打开失败");
+    }
+}
+ 
+// 关闭数据库
+-(void)closeDataBase
+{
+    int result = sqlite3_close(db);
+    NSLog(@"%@",result == SQLITE_OK ? @"关闭成功":@"关闭失败");
+}
+ 
+// 插入数据
+-(void)insertDataWithKeyValues:(StudentEntity *)entity
+{
+    // 1.打开数据库
+    [self openDataBase];
+    
+    // 2.插入语句
+    NSString * sqlStr = @"insert into StudentList(stu_name,stu_gender,stu_age,stu_number)values(?,?,?,?)";
+ 
+    // 3.创建数据管理指针
+    sqlite3_stmt * stmt = nil ;
+    
+    // 4.验证数据库语句，
+    int result = sqlite3_prepare_v2(db, [sqlStr UTF8String], -1, &stmt, NULL);
+    
+    if (result == SQLITE_OK) {
+        NSLog(@"可以插入数据");
+        // 5.帮定数据
+        // 参数：数据库管理指针 , 在 sqlStr 的第n个 ？, 数据库语句 , 语句长度(-1表示自动计算长度) ,
+        sqlite3_bind_text(stmt, 1, [entity.name UTF8String], -1, NULL);
+        sqlite3_bind_text(stmt, 2, [entity.gender UTF8String], -1, NULL);
+        sqlite3_bind_int(stmt, 3, (int)entity.age);
+        sqlite3_bind_int(stmt, 4, (int)entity.number);
+ 
+        // 6.让 sql 语句执行
+        sqlite3_step(stmt);
+    }
+    
+    // 7.释放
+    sqlite3_finalize(stmt);
+    
+    // 8.关闭数据库
+    [self closeDataBase];
+}
+ 
+// 更新数据
+-(void)updateStudentGender:(NSString *)gender byNumber:(NSInteger)number
+{
+    [self openDataBase];
+    
+    sqlite3_stmt * stmt = nil ;
+    
+    NSString * sql = @"update StudentList set stu_gender = ? where stu_number = ?";
+    
+    int result = sqlite3_prepare_v2(db, [sql UTF8String], -1, &stmt, NULL);
+    
+    if (result == SQLITE_OK) { // 是否可以执行
+        
+        sqlite3_bind_text(stmt, 1, [gender UTF8String], -1, NULL);
+        sqlite3_bind_int(stmt, 2, (int)number);
+        
+        sqlite3_step(stmt);
+    }
+    
+    sqlite3_finalize(stmt);
+    [self closeDataBase];
+}
+ 
+// 查询所有数据
+-(NSArray<StudentEntity *> *)selectAllKeyValues
+{
+    
+    // 1.打开数据库
+    [self openDataBase];
+    
+    // 2.准备语句
+    NSString * sql = @"select * from StudentList ";
+    
+    // 3.创建数据管理指针
+    sqlite3_stmt * stmt = nil ;
+    
+    // 4.验证语句是否正确
+    int result = sqlite3_prepare_v2(db, [sql UTF8String], -1, &stmt, NULL);
+    
+    NSMutableArray * mArr = [[NSMutableArray alloc] initWithCapacity:0];
+ 
+    if (result == SQLITE_OK) {
+        
+        // 5.获取数据
+        while (sqlite3_step(stmt) == SQLITE_ROW) {
+            StudentEntity * entity = [[StudentEntity alloc] init];
+            [mArr addObject:entity];
+            
+            entity.number = sqlite3_column_int(stmt, 0);
+            entity.name = [NSString stringWithUTF8String:(char *)sqlite3_column_text(stmt, 1)];
+            entity.gender = [NSString stringWithUTF8String:(char *)sqlite3_column_text(stmt, 2)];
+            entity.age = sqlite3_column_int(stmt, 3);
+        }
+    }
+    
+    // 6.释放 和 关闭数据库
+    sqlite3_finalize(stmt);
+    [self closeDataBase];
+    
+    return mArr ;
+}
+ 
+// 查询某一个满足条件的数据
+-(StudentEntity *)selectOneStudentByNumber:(NSInteger)number
+{
+    [self openDataBase];
+    
+    // 数据库语句：* 表示每条数据的所有字段；? 表示需要帮定的值
+    NSString * sql = @"select * from StudentList where stu_number = ?";
+    // 多条件查询如：@"select * from StudentList where stu_number = ? and stu_name = ?"
+    // @"select * from StudentList where stu_number = ? or stu_name"
+    // @"select * from StudentList where stu_number > ?"
+    // @"select * from StudentList where stu_number > ? limit 5" 满足条件的5条数据
+    // @"select * from StudentList where stu_number > ? limit 3,5" 跳过前三条数据 接着取后5条
+    // @"select * from StudentList where stu_number > ?  order by stu_age disc " 在数据库中的数据满足条件 stu_number > ?(帮定的值) 选出的个数，然后以 stu_age 列把数据降序排列
+    // @"select stu_name,stu_age from StudentList where ...... " 选出满足条件数据条的 stu_name 和 stu_age 值
+ 
+    
+    // 创建数据管理指针
+    sqlite3_stmt * stmt = nil ;
+    StudentEntity * entity = [[StudentEntity alloc] init];
+    
+    // 验证语句是否正确
+    int result = sqlite3_prepare_v2(db, [sql UTF8String], -1, &stmt, NULL);
+    
+    if (result == SQLITE_OK) {
+        // 帮定参数
+        sqlite3_bind_int(stmt, 1, (int)number);
+        sqlite3_bind_text(stmt, 2, [@"李四" UTF8String], -1, NULL);
+        
+        while (sqlite3_step(stmt) == SQLITE_ROW) {
+            entity.number = sqlite3_column_int(stmt, 0);
+            entity.name = [NSString stringWithUTF8String:(char *)sqlite3_column_text(stmt, 1)];
+            entity.gender = [NSString stringWithUTF8String:(char *)sqlite3_column_text(stmt, 2)];
+            entity.age = sqlite3_column_int(stmt, 3);
+        }
+    }
+    
+    sqlite3_finalize(stmt);
+    [self closeDataBase];
+    
+    return entity ;
+}
+ 
+// 模糊查询
+-(StudentEntity *)selectOneStudentLikeName:(NSString *)likeName
+{
+    [self openDataBase];
+    
+    sqlite3_stmt * stmt = nil ;
+    StudentEntity * entit = [[StudentEntity alloc] init] ;
+    
+    NSString * sql = [NSString stringWithFormat:@"select * from StudentList where stu_name like '%%%@%%'",likeName];
+    
+    int result = sqlite3_prepare_v2(db, [sql UTF8String], -1, &stmt, NULL);
+    
+    if (result == SQLITE_OK) {
+        
+        NSLog(@"可以模糊查询");
+        
+//        sqlite3_bind_text(stmt, 1, [likeName UTF8String], -1, NULL);
+        
+        while (sqlite3_step(stmt) == SQLITE_ROW) {
+            entit.number = sqlite3_column_int(stmt, 0);
+            entit.name = [NSString stringWithUTF8String:(char *)sqlite3_column_text(stmt, 1)];
+            entit.gender = [NSString stringWithUTF8String:(char *)sqlite3_column_text(stmt, 2)];
+            entit.age = sqlite3_column_int(stmt, 3);
+        }
+    }
+    
+    sqlite3_finalize(stmt);
+    [self closeDataBase];
+    
+    return entit ;
+}
+ 
+// 删除表中的数据
+-(void)deleteOneStudentByNumber:(NSInteger)number
+{
+    [self openDataBase];
+    
+    NSString * sql = @"delete from StudentList where stu_number = ?";
+    
+    sqlite3_stmt * stmt = nil ;
+    
+    int result = sqlite3_prepare_v2(db, [sql UTF8String], -1, &stmt, NULL);
+    
+    if (result == SQLITE_OK) {
+        
+        sqlite3_bind_int(stmt, 1, (int)number);
+        
+        // 执行语句
+        sqlite3_step(stmt);
+    }
+    
+    sqlite3_finalize(stmt);
+    [self closeDataBase];
+}
+ 
+// 删除整个表
+-(void)dropTable
+{
+    [self openDataBase];
+    
+    NSString * sql = @"drop table StudentList";
+    
+    sqlite3_stmt * stmt = nil ;
+    
+    int result = sqlite3_prepare_v2(db, [sql UTF8String], -1, &stmt, NULL);
+    
+    if (result == SQLITE_OK) {
+        NSLog(@"成功删除当前表");
+        sqlite3_step(stmt);
+    }
+    
+    sqlite3_finalize(stmt);
+    [self closeDataBase];
+}
+ 
+ 
+@end
+```
+
+* 使用数据库操作的测试代码
+
+```objc
+#import <UIKit/UIKit.h>
+ 
+@interface ViewController : UIViewController
+ 
+ 
+@end
+```
+
+```objc
+#import "ViewController.h"
+ 
+#import "DataBaseHandle.h"
+#import "StudentEntity.h"
+ 
+@interface ViewController ()
+ 
+@end
+ 
+@implementation ViewController
+ 
+- (void)viewDidLoad {
+    [super viewDidLoad];
+ 
+    
+    DataBaseHandle * dataBaseHandle = [DataBaseHandle dataBaseHandleWithDataBaseName:@"StudentDB"];
+    
+    // 查询所有缓存的数据
+    NSArray * allStudents = [dataBaseHandle selectAllKeyValues];
+    
+    
+    // 1.插入数据
+    StudentEntity * entity = [[StudentEntity alloc] init];
+    entity.number = 1000 ;
+    entity.name = @"张三";
+    entity.gender = @"男";
+    entity.age = 20 ;
+    
+    StudentEntity * entity2 = [[StudentEntity alloc] init];
+    entity2.number = 1001 ;
+    entity2.name = @"李四";
+    entity2.gender = @"女";
+    entity2.age = 25 ;
+    
+    [dataBaseHandle insertDataWithKeyValues:entity];
+    [dataBaseHandle insertDataWithKeyValues:entity2];
+ 
+    // 2.查询所有数据
+    allStudents = [dataBaseHandle selectAllKeyValues];
+    
+    // 查询单个数据
+    StudentEntity * selectStudent = [dataBaseHandle selectOneStudentByNumber:1000];
+    StudentEntity * selectStudent2 = [dataBaseHandle selectOneStudentByNumber:1001];
+    
+    
+    
+    // 3.更新数据
+    [dataBaseHandle updateStudentGender:@"女" byNumber:1000];
+    [dataBaseHandle updateStudentGender:@"男" byNumber:1001];
+    
+    // 查询所有数据
+    allStudents = [dataBaseHandle selectAllKeyValues];
+    
+    
+    
+    [dataBaseHandle deleteOneStudentByNumber:1001];
+    
+    // 查询所有数据
+    allStudents = [dataBaseHandle selectAllKeyValues];
+    
+    // 查询单个数据
+    selectStudent = [dataBaseHandle selectOneStudentByNumber:1000];
+    selectStudent2 = [dataBaseHandle selectOneStudentByNumber:1001];
+    
+    // 删除整张表
+    [dataBaseHandle dropTable];
+    
+    // 查询所有数据
+    allStudents = [dataBaseHandle selectAllKeyValues];
+}
+ 
+ 
+ 
+ 
+- (void)didReceiveMemoryWarning {
+    [super didReceiveMemoryWarning];
+    // Dispose of any resources that can be recreated.
+}
+ 
+ 
+@end
+```
+
+[第四十二篇：IOS 的 sqlite3 一些基本使用](https://blog.csdn.net/u010372095/article/details/73613747)
+[DataBaseDome](https://github.com/793116483/DataBaseDome)
