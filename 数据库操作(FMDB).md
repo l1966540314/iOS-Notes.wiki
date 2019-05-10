@@ -123,7 +123,7 @@ update 表名 set 字段1 = 字段1的值, 字段2 = 字段2的值, … ;
 示例
 
 ```objc
-update t_student set name = ‘jack', age = 20 ; 
+update t_student set name = 'jack', age = 20 ; 
 ```
 注意
 
