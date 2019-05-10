@@ -130,7 +130,7 @@ KeyChain分为私有和公有，公有则需要指定group，一个group中的�
 
 先开启Keychain share,选中项目的Target -&gt;Capabilities -&gt;Keychain Groups。打开这个选项。
 
-![](/assets/292950-1deb888015174cf8.png)
+![](https://raw.githubusercontent.com/l1966540314/iOS-Notes/master/Img/292950-1deb888015174cf8.png)
 
 同时在你的项目会生成一个entitlements文件。里面会有Access group，值应该是
 
