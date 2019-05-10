@@ -415,12 +415,9 @@ select s.name,s.age from t_student s, t_class c where s.class_id = c.id and c.na
 
 ## 四、SQLITE3函数总结
 
-打开数据库
-
+* 打开数据库
 打开数据库链接sqlite3_open使用方法
-
 原型：
-
 ```objc
 SQLITE_API int sqlite3_open(
   const char *filename,   /* Database filename (UTF-8) */
@@ -433,9 +430,9 @@ SQLITE_API int sqlite3_open(
 NSString * file = [documentsPathstringByAppendingPathComponent:@"Students.sqlite"];
 const char *cSql = [file UTF8String];
 ```
-二是`sqlite3 **`參数即前面提到的重要数据结构。这个结构底层细节怎样。你不要管它。函数返回值表示操作是否正确，假设是SQLITE_OK则表示操作正常。相关的返回值sqlite定义了一些宏。
+二是`sqlite3 **`參数即前面提到的重要数据结构。这个结构底层细节怎样。你不要管它。函数返回值表示操作是否正确，假设是`SQLITE_OK`则表示操作正常。相关的返回值sqlite定义了一些宏。
 
-具体这些宏的含义能够參考 sqlite3.h 文件。里面有具体定义.
+具体这些宏的含义能够參考sqlite3.h文件。里面有具体定义.
 參考代码例如以下:
 ```objc
 //指向数据库的指针
