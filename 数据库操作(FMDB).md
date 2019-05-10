@@ -84,3 +84,103 @@ blob : 二进制数据（比如文件）
 create table t_student(name, age);
 ```
 提示：为了保持良好的编程规范、方便程序员之间的交流，编写建表语句的时候最好加上每个字段的具体类型
+
+3.删表
+
+格式
+
+drop table 表名 ;
+
+drop table if exists 表名 ;
+
+示例
+
+```objc
+drop table t_student ;
+```
+
+4.插入数据（insert）
+
+格式
+
+insert into 表名 (字段1, 字段2, …) values (字段1的值, 字段2的值, …) ;
+
+示例
+
+```objc
+insert into t_student (name, age) values ('mj', 10) ; 
+```
+注意
+
+数据库中的字符串内容应该用单引号 ' 括住
+
+5.更新数据（update）
+
+格式
+
+update 表名 set 字段1 = 字段1的值, 字段2 = 字段2的值, … ;
+
+示例
+
+```objc
+update t_student set name = ‘jack', age = 20 ; 
+```
+注意
+
+上面的示例会将t_student表中所有记录的name都改为jack，age都改为20
+
+6.删除数据（delete）
+
+格式
+
+delete from 表名 ;
+
+示例
+
+```objc
+delete from t_student ;
+```
+注意
+
+上面的示例会将t_student表中所有记录都删掉
+
+7.条件语句
+
+如果只想更新或者删除某些固定的记录，那就必须在DML语句后加上一些条件
+
+条件语句的常见格式
+
+where 字段 = 某个值 ;   // 不能用两个 =
+
+where 字段 is 某个值 ;   // is 相当于 =
+
+where 字段 != 某个值 ;
+
+where 字段 is not 某个值 ;   // is not 相当于 !=
+
+where 字段 > 某个值 ;
+
+where 字段1 = 某个值 and 字段2 > 某个值 ;  // and相当于C语言中的 &&
+
+where 字段1 = 某个值 or 字段2 = 某个值 ;  //  or 相当于C语言中的 ||
+
+示例
+
+将t_student表中年龄大于10 并且 姓名不等于jack的记录，年龄都改为 5
+
+```objc
+update t_student set age = 5 where age > 10 and name != ‘jack' ;
+```
+
+删除t_student表中年龄小于等于10 或者 年龄大于30的记录
+
+```objc
+delete from t_student where age <= 10 or age > 30 ;
+```
+
+下面语句的作用
+```objc
+update t_student set score = age where name = ‘jack' ;
+```
+
+将t_student表中名字等于jack的记录，score字段的值 都改为 age字段的值
